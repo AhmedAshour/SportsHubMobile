@@ -13,6 +13,8 @@ interface EventsState {
   fetchEvents: () => Promise<void>;
   fetchEventById: (id: string) => Promise<void>;
   createEvent: (eventData: any) => Promise<Event>;
+  updateEvent: (id: string, updates: Partial<Event>) => Promise<void>;
+  deleteEvent: (id: string) => Promise<void>;
   joinEvent: (eventId: string, name: string) => Promise<void>;
   leaveEvent: (participantId: string) => Promise<void>;
   togglePaymentStatus: (participantId: string, isPaid: boolean) => Promise<void>;
@@ -56,6 +58,19 @@ export const useEventsStore = create<EventsState>((set, get) => ({
     const event = await eventsApi.createEvent(eventData);
     set((state) => ({ events: [...state.events, event] }));
     return event;
+  },
+
+  updateEvent: async (id, updates) => {
+    await eventsApi.updateEvent(id, updates);
+    await get().fetchEvents();
+  },
+
+  deleteEvent: async (id) => {
+    await eventsApi.deleteEvent(id);
+    set((state) => ({ 
+      events: state.events.filter(e => e.id !== id),
+      currentEvent: state.currentEvent?.id === id ? null : state.currentEvent
+    }));
   },
 
   joinEvent: async (eventId, name) => {
